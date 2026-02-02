@@ -1,45 +1,54 @@
 ---
 name: klipper
-description: Monitor Klipper/Moonraker 3D printers. Check status, temperatures, and print progress.
+description: Monitor and control Klipper/Moonraker 3D printers with safety confirmations.
 ---
 
 # Klipper
 
-Use this skill to check the status of a Klipper-based 3D printer (Voron, Ender, Bambu w/ X1Plus, etc.) via the Moonraker API.
+Monitor and control Klipper-based 3D printers via the Moonraker API. This skill includes safety protocols to prevent accidental printer control.
+
+## ⚠️ Safety Protocols
+
+All control commands (Pause, Resume, Cancel) require a `--confirm` flag. The AI agent MUST request user confirmation before executing these actions.
 
 ## Configuration
 
-The scripts default to `localhost:7125`. To use a specific printer, pass the IP and Port as arguments.
+Scripts default to `localhost:7125`. Pass `[host]` and `[port]` as arguments to target a specific printer.
 
 ## Commands
 
 ### Check Status
-
-Use the `status.sh` script to get a snapshot of the printer's state.
-
+Get high-level printer state, temperatures, and progress.
 ```bash
-# Default
-./skills/klipper/scripts/status.sh
-
-# Custom Host/Port
-./skills/klipper/scripts/status.sh 192.168.1.50 7125
+./scripts/status.sh [host] [port]
 ```
 
-**Output Interpretation:**
-- **State:** `printing`, `paused`, `standby`, `complete`, `error`.
-- **Temperatures:** Current / Target.
-- **Progress:** % complete (only shown when printing).
-
-## Troubleshooting
-
-- **Connection Refused:** Check if the IP is correct and the Moonraker port (default 7125) is exposed.
 ### Webcam Snapshot
-
-Capture a still image from the printer's webcam.
-
+Capture a timestamped image from the configured webcam.
 ```bash
-# Default
-./skills/klipper/scripts/snapshot.sh 192.168.1.184 8889 /tmp/snap.jpg
+./scripts/snapshot.sh [host] [port]
 ```
 
-Then use the `message` tool to send `/tmp/snap.jpg` to the user.
+### Pause Print
+**Requires Confirmation.**
+```bash
+./scripts/pause.sh [host] [port] --confirm
+```
+
+### Resume Print
+**Requires Confirmation.**
+```bash
+./scripts/resume.sh [host] [port] --confirm
+```
+
+### Cancel Print
+**Requires Confirmation.**
+```bash
+./scripts/cancel.sh [host] [port] --confirm
+```
+
+### Emergency Stop
+**IMMEDIATE ACTION.** No confirmation required for emergency shutdowns.
+```bash
+./scripts/emergency_stop.sh [host] [port]
+```
